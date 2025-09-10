@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SmartPOS AI — AI-Powered Point of Sale</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="logo">
+        <h2><i class="fas fa-brain"></i> SmartPOS AI</h2>
+      </div>
+      <nav>
+        <ul>
+          <li data-tab="dashboard" class="active"><i class="fas fa-cash-register"></i> Cashier</li>
+          <li data-tab="inventory"><i class="fas fa-boxes"></i> Inventory</li>
+          <li data-tab="reports"><i class="fas fa-chart-bar"></i> Reports</li>
+          <li data-tab="admin"><i class="fas fa-user-shield"></i> Admin</li>
+          <li data-tab="ai"><i class="fas fa-robot"></i> AI Assistant</li>
+        </ul>
+      </nav>
+      <div class="user-profile">
+        <img src="https://via.placeholder.com/40" alt="User" />
+        <div>
+          <p class="username">Alex Rivera</p>
+          <p class="role">Cashier</p>
+        </div>
+        <button id="logoutBtn" class="btn-logout"><i class="fas fa-sign-out-alt"></i></button>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+      <!-- Dashboard Tab -->
+      <section id="dashboard" class="tab-content active">
+        <h1><i class="fas fa-cash-register"></i> Cashier Dashboard</h1>
+        <div class="dashboard-grid">
+          <!-- Product Grid -->
+          <div class="product-grid">
+            <div class="search-bar">
+              <input type="text" id="productSearch" placeholder="Search product..." />
+              <button id="scanBtn"><i class="fas fa-barcode"></i> Scan</button>
+            </div>
+            <div id="productsContainer" class="products-container">
+              <!-- Products dynamically loaded -->
+            </div>
+          </div>
+
+          <!-- Cart & Checkout -->
+          <div class="cart-section">
+            <div class="cart-header">
+              <h2>Cart (<span id="cartItemCount">0</span>)</h2>
+              <button id="clearCartBtn" class="btn-clear">Clear</button>
+            </div>
+            <div id="cartItems" class="cart-items">
+              <!-- Cart items dynamically added -->
+            </div>
+            <div class="cart-summary">
+              <div class="summary-row">
+                <span>Subtotal:</span>
+                <span id="subtotal">$0.00</span>
+              </div>
+              <div class="summary-row">
+                <span>Tax (8%):</span>
+                <span id="tax">$0.00</span>
+              </div>
+              <div class="summary-row total">
+                <span>Total:</span>
+                <span id="total">$0.00</span>
+              </div>
+            </div>
+            <button id="checkoutBtn" class="btn-checkout">Checkout <i class="fas fa-shopping-cart"></i></button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Inventory Tab -->
+      <section id="inventory" class="tab-content">
+        <div class="inventory-header">
+          <h1><i class="fas fa-boxes"></i> Inventory Manager</h1>
+          <button id="addProductBtn" class="btn-primary">+ Add Product</button>
+        </div>
+
+        <div class="filters">
+          <select id="categoryFilter">
+            <option value="">All Categories</option>
+            <option value="Beverages">Beverages</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Dairy">Dairy</option>
+            <option value="Bakery">Bakery</option>
+          </select>
+          <input type="text" id="inventorySearch" placeholder="Search inventory..." />
+        </div>
+
+        <div id="inventoryTableContainer" class="table-container">
+          <table>
+            <thead>
+              <tr>
+                <th>Image</th>
+                <th>Name</th>
+                <th>Category</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="inventoryTableBody">
+              <!-- Rows dynamically loaded -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Reports Tab -->
+      <section id="reports" class="tab-content">
+        <h1><i class="fas fa-chart-bar"></i> Sales Reports & Analytics</h1>
+        <div class="reports-controls">
+          <select id="reportPeriod">
+            <option value="today">Today</option>
+            <option value="week">This Week</option>
+            <option value="month">This Month</option>
+            <option value="custom">Custom Range</option>
+          </select>
+          <div id="customDateRange" style="display: none;">
+            <input type="date" id="startDate" />
+            <input type="date" id="endDate" />
+            <button id="applyDateRange">Apply</button>
+          </div>
+          <button id="exportBtn" class="btn-export">Export CSV</button>
+        </div>
+
+        <div class="reports-grid">
+          <div class="report-card">
+            <h3>Total Sales</h3>
+            <p id="totalSales">$0.00</p>
+          </div>
+          <div class="report-card">
+            <h3>Transactions</h3>
+            <p id="totalTransactions">0</p>
+          </div>
+          <div class="report-card">
+            <h3>Top Product</h3>
+            <p id="topProduct">-</p>
+          </div>
+          <div class="report-card">
+            <h3>Low Stock Items</h3>
+            <p id="lowStockCount">0</p>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <canvas id="salesChart"></canvas>
+        </div>
+
+        <div class="low-stock-alerts">
+          <h3>⚠️ Low Stock Alerts</h3>
+          <div id="lowStockItems">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Admin Tab -->
+      <section id="admin" class="tab-content">
+        <h1><i class="fas fa-user-shield"></i> Admin Panel</h1>
+        <div class="admin-tabs">
+          <button class="admin-tab-btn active" data-admin-tab="users">Users</button>
+          <button class="admin-tab-btn" data-admin-tab="settings">Settings</button>
+          <button class="admin-tab-btn" data-admin-tab="logs">Activity Logs</button>
+        </div>
+
+        <div id="adminUsers" class="admin-content active">
+          <div class="admin-header">
+            <h2>Manage Users</h2>
+            <button id="addUserBtn" class="btn-primary">+ Add User</button>
+          </div>
+          <table class="admin-table">
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="usersTableBody">
+              <!-- Dynamically loaded -->
+            </tbody>
+          </table>
+        </div>
+
+        <div id="adminSettings" class="admin-content">
+          <h2>System Settings</h2>
+          <form id="settingsForm">
+            <div class="form-group">
+              <label>Business Name</label>
+              <input type="text" name="businessName" value="My Smart Shop" />
+            </div>
+            <div class="form-group">
+              <label>Tax Rate (%)</label>
+              <input type="number" name="taxRate" value="8" step="0.1" />
+            </div>
+            <div class="form-group">
+              <label>Low Stock Threshold</label>
+              <input type="number" name="lowStock" value="5" />
+            </div>
+            <button type="submit" class="btn-primary">Save Settings</button>
+          </form>
+        </div>
+
+        <div id="adminLogs" class="admin-content">
+          <h2>Activity Logs</h2>
+          <div class="logs-container" id="logsContainer">
+            <!-- Dynamically loaded -->
+          </div>
+        </div>
+      </section>
+
+      <!-- AI Assistant Tab -->
+      <section id="ai" class="tab-content">
+        <h1><i class="fas fa-robot"></i> AI Assistant</h1>
+        <div class="ai-container">
+          <div class="ai-chat">
+            <div class="ai-messages" id="aiMessages">
+              <div class="message ai">
+                <div class="avatar"><i class="fas fa-robot"></i></div>
+                <div class="bubble">Hello! I'm your SmartPOS AI assistant. Ask me anything like “Show me yesterday’s sales” or “What should I restock?”</div>
+              </div>
+            </div>
+            <div class="ai-input">
+              <input type="text" id="aiQueryInput" placeholder="Ask me anything about your business..." />
+              <button id="aiSendBtn"><i class="fas fa-paper-plane"></i></button>
+            </div>
+          </div>
+          <div class="ai-suggestions">
+            <h3>Try These:</h3>
+            <div class="suggestion-chips">
+              <span class="chip">Top selling product this week?</span>
+              <span class="chip">Show low stock items</span>
+              <span class="chip">Profit last month?</span>
+              <span class="chip">Best time for sales?</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODALS -->
+  <!-- Add/Edit Product Modal -->
+  <div id="productModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="productModalTitle">Add New Product</h2>
+      <form id="productForm">
+        <input type="hidden" id="productId" />
+        <div class="form-group">
+          <label>Product Name *</label>
+          <input type="text" id="productName" required />
+        </div>
+        <div class="form-group">
+          <label>Category *</label>
+          <select id="productCategory" required>
+            <option value="">Select Category</option>
+            <option value="Beverages">Beverages</option>
+            <option value="Snacks">Snacks</option>
+            <option value="Dairy">Dairy</option>
+            <option value="Bakery">Bakery</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Price ($)*</label>
+          <input type="number" id="productPrice" step="0.01" min="0" required />
+        </div>
+        <div class="form-group">
+          <label>Stock Quantity *</label>
+          <input type="number" id="productStock" min="0" required />
+        </div>
+        <div class="form-group">
+          <label>Barcode (Optional)</label>
+          <input type="text" id="productBarcode" />
+        </div>
+        <div class="form-group">
+          <label>Image URL (Optional)</label>
+          <input type="url" id="productImage" placeholder="https://example.com/image.jpg" />
+        </div>
+        <button type="submit" class="btn-primary">Save Product</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Add User Modal -->
+  <div id="userModal" class="modal">
+    <div class="modal-content">
+      <span class="close">&times;</span>
+      <h2 id="userModalTitle">Add New User</h2>
+      <form id="userForm">
+        <input type="hidden" id="userId" />
+        <div class="form-group">
+          <label>Full Name *</label>
+          <input type="text" id="userName" required />
+        </div>
+        <div class="form-group">
+          <label>Email *</label>
+          <input type="email" id="userEmail" required />
+        </div>
+        <div class="form-group">
+          <label>Password *</label>
+          <input type="password" id="userPassword" required minlength="6" />
+        </div>
+        <div class="form-group">
+          <label>Role *</label>
+          <select id="userRole" required>
+            <option value="cashier">Cashier</option>
+            <option value="manager">Inventory Manager</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+        <button type="submit" class="btn-primary">Save User</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Receipt Modal -->
+  <div id="receiptModal" class="modal">
+    <div class="modal-content receipt-modal">
+      <div class="receipt-header">
+        <h2>Receipt</h2>
+        <button id="printReceiptBtn" class="btn-print"><i class="fas fa-print"></i> Print</button>
+      </div>
+      <div id="receiptContent" class="receipt-content">
+        <!-- Dynamically filled -->
+      </div>
+      <button id="closeReceiptBtn" class="btn-secondary">Close</button>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div id="overlay"></div>
+
+  <!-- SCRIPTS -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/main.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/inventory.js"></script>
+  <script src="js/reports.js"></script>
+  <script src="js/admin.js"></script>
+  <script src="js/ai.js"></script>
+</body>
+</html>
